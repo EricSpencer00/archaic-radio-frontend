@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Winamp Classic</title>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background: #3a3a3a;
+        font-family: Arial, sans-serif;
+        user-select: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .winamp-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    /* ==================== MAIN PLAYER ==================== */
+    .main-player {
+        width: 275px;
+        background: linear-gradient(180deg, #e8e8ed 0%, #c5c5ca 50%, #b8b8bd 100%);
+        border: 2px solid;
+        border-color: #ffffff #5a5a5f #5a5a5f #ffffff;
+        border-radius: 3px;
+        box-shadow: 
+            inset 1px 1px 0 rgba(255,255,255,0.5),
+            inset -1px -1px 0 rgba(0,0,0,0.2),
+            2px 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* Menu Bar */
+    .menu-bar {
+        display: flex;
+        padding: 2px 4px;
+        background: linear-gradient(180deg, #d5d5da 0%, #c0c0c5 100%);
+        border-bottom: 1px solid #a0a0a5;
+        font-size: 11px;
+    }
+
+    .menu-item {
+        padding: 2px 8px;
+        cursor: pointer;
+        color: #000;
+    }
+
+    .menu-item:hover {
+        background: #4b6eaf;
+        color: white;
+    }
+
+    /* Title Bar */
+    .titlebar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 2px 4px;
+        background: linear-gradient(180deg, #6b8bc3 0%, #4b6eaf 50%, #3d5a8f 100%);
+        cursor: move;
+    }
+
+    .titlebar-left {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .titlebar-icon {
+        width: 14px;
+        height: 14px;
+        background: linear-gradient(135deg, #ffcc00, #ff9900);
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8px;
+        font-weight: bold;
+        color: #000;
+    }
+
+    .titlebar-text {
+        color: white;
+        font-size: 11px;
+        font-weight: bold;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
+    }
+
+    .titlebar-buttons {
+        display: flex;
+        gap: 2px;
+    }
+
+    .titlebar-btn {
+        width: 16px;
+        height: 14px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #c0c0c5 100%);
+        border: 1px solid;
+        border-color: #ffffff #606065 #606065 #ffffff;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #000;
+    }
+
+    .titlebar-btn:hover {
+        background: linear-gradient(180deg, #f0f0f5 0%, #d0d0d5 100%);
+    }
+
+    .titlebar-btn:active {
+        border-color: #606065 #ffffff #ffffff #606065;
+        background: linear-gradient(180deg, #b0b0b5 0%, #c0c0c5 100%);
+    }
+
+    .titlebar-btn.close {
+        background: linear-gradient(180deg, #e06060 0%, #c04040 100%);
+        color: white;
+    }
+
+    /* LCD Display */
+    .lcd-display {
+        margin: 6px 8px;
+        background: linear-gradient(180deg, #0a1628 0%, #1a2d4a 50%, #0d1f35 100%);
+        border: 2px solid;
+        border-color: #404045 #909095 #909095 #404045;
+        border-radius: 2px;
+        padding: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .lcd-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 4px;
+    }
+
+    .lcd-time {
+        display: flex;
+        align-items: baseline;
+    }
+
+    .lcd-play-indicator {
+        color: #4dff6f;
+        font-size: 10px;
+        margin-right: 4px;
+        text-shadow: 0 0 4px #4dff6f;
+    }
+
+    .lcd-time-display {
+        font-family: 'Courier New', monospace;
+        font-size: 28px;
+        font-weight: bold;
+        color: #4dff6f;
+        text-shadow: 0 0 6px #4dff6f;
+        letter-spacing: 2px;
+    }
+
+    .lcd-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+
+    .lcd-info-row {
+        display: flex;
+        gap: 8px;
+        font-size: 9px;
+        font-family: 'Courier New', monospace;
+    }
+
+    .lcd-label {
+        color: #7090a0;
+    }
+
+    .lcd-value {
+        color: #4dff6f;
+        background: #2a4a60;
+        padding: 0 3px;
+        border-radius: 1px;
+        text-shadow: 0 0 3px #4dff6f;
+    }
+
+    .lcd-stereo {
+        font-size: 8px;
+        color: #4dff6f;
+        border: 1px solid #4dff6f;
+        padding: 1px 4px;
+        border-radius: 2px;
+        text-shadow: 0 0 3px #4dff6f;
+    }
+
+    .lcd-shuffle-repeat {
+        display: flex;
+        gap: 4px;
+        margin-left: 8px;
+    }
+
+    .lcd-shuffle-repeat span {
+        font-size: 8px;
+        color: #506070;
+    }
+
+    .lcd-track-name {
+        font-family: 'Courier New', monospace;
+        font-size: 11px;
+        color: #4dff6f;
+        text-shadow: 0 0 4px #4dff6f;
+        white-space: nowrap;
+        animation: scroll-text 10s linear infinite;
+        letter-spacing: 1px;
+    }
+
+    @keyframes scroll-text {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+
+    .lcd-visualizer {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        display: flex;
+        gap: 2px;
+        align-items: flex-end;
+        height: 30px;
+    }
+
+    .viz-bar {
+        width: 3px;
+        background: linear-gradient(180deg, #4dff6f 0%, #2d8f4f 100%);
+        border-radius: 1px;
+        animation: viz-bounce 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes viz-bounce {
+        0% { height: 5px; }
+        100% { height: var(--max-height, 20px); }
+    }
+
+    /* Seek Bar */
+    .seek-section {
+        margin: 4px 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .seek-track {
+        flex: 1;
+        height: 8px;
+        background: linear-gradient(180deg, #808085 0%, #a0a0a5 100%);
+        border: 1px solid;
+        border-color: #505055 #d0d0d5 #d0d0d5 #505055;
+        border-radius: 4px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .seek-thumb {
+        width: 14px;
+        height: 14px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #b0b0b5 100%);
+        border: 1px solid;
+        border-color: #ffffff #606065 #606065 #ffffff;
+        border-radius: 3px;
+        position: absolute;
+        top: -4px;
+        left: 5%;
+        cursor: pointer;
+        box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .seek-thumb::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 2px;
+        height: 6px;
+        background: #606065;
+        border-radius: 1px;
+    }
+
+    /* Right side buttons */
+    .right-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .side-btn {
+        width: 22px;
+        height: 14px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #b0b0b5 100%);
+        border: 1px solid;
+        border-color: #ffffff #606065 #606065 #ffffff;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 7px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .side-btn:active {
+        border-color: #606065 #ffffff #ffffff #606065;
+        background: linear-gradient(180deg, #a0a0a5 0%, #c0c0c5 100%);
+    }
+
+    /* Control Buttons */
+    .controls-section {
+        margin: 6px 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .playback-controls {
+        display: flex;
+        gap: 2px;
+    }
+
+    .ctrl-btn {
+        width: 28px;
+        height: 20px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #b0b0b5 100%);
+        border: 2px solid;
+        border-color: #ffffff #505055 #505055 #ffffff;
+        border-radius: 3px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+    }
+
+    .ctrl-btn:hover {
+        background: linear-gradient(180deg, #f0f0f5 0%, #c0c0c5 100%);
+    }
+
+    .ctrl-btn:active {
+        border-color: #505055 #ffffff #ffffff #505055;
+        background: linear-gradient(180deg, #a0a0a5 0%, #c0c0c5 100%);
+    }
+
+    .ctrl-btn.play {
+        width: 32px;
+    }
+
+    .ctrl-btn svg {
+        width: 10px;
+        height: 10px;
+        fill: #303035;
+    }
+
+    /* Volume and Balance */
+    .volume-section {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .speaker-icon {
+        font-size: 10px;
+        color: #505055;
+    }
+
+    .mini-slider {
+        width: 60px;
+        height: 8px;
+        background: linear-gradient(180deg, #808085 0%, #a0a0a5 100%);
+        border: 1px solid;
+        border-color: #505055 #d0d0d5 #d0d0d5 #505055;
+        border-radius: 4px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .mini-slider-thumb {
+        width: 10px;
+        height: 12px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #b0b0b5 100%);
+        border: 1px solid;
+        border-color: #ffffff #606065 #606065 #ffffff;
+        border-radius: 2px;
+        position: absolute;
+        top: -3px;
+        cursor: pointer;
+    }
+
+    /* Config area */
+    .config-section {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin: 4px 8px 6px;
+        gap: 8px;
+    }
+
+    .config-label {
+        font-size: 9px;
+        color: #606065;
+        font-weight: bold;
+    }
+
+    .config-icon {
+        width: 16px;
+        height: 16px;
+        background: linear-gradient(135deg, #ff6600, #ff9900);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ==================== EQUALIZER WINDOW ==================== */
+    .equalizer {
+        width: 275px;
+        background: linear-gradient(180deg, #e8e8ed 0%, #c5c5ca 50%, #b8b8bd 100%);
+        border: 2px solid;
+        border-color: #ffffff #5a5a5f #5a5a5f #ffffff;
+        border-top: none;
+        border-radius: 0 0 3px 3px;
+        box-shadow: 
+            inset 1px 0 0 rgba(255,255,255,0.5),
+            inset -1px -1px 0 rgba(0,0,0,0.2),
+            2px 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .eq-controls {
+        display: flex;
+        padding: 6px 8px;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .eq-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .eq-btn {
+        width: 36px;
+        height: 14px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #b0b0b5 100%);
+        border: 1px solid;
+        border-color: #ffffff #606065 #606065 #ffffff;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 8px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .eq-btn:active, .eq-btn.active {
+        border-color: #606065 #ffffff #ffffff #606065;
+        background: linear-gradient(180deg, #a0a0a5 0%, #c0c0c5 100%);
+    }
+
+    .eq-btn.toggle {
+        position: relative;
+        padding-left: 12px;
+    }
+
+    .eq-btn.toggle::before {
+        content: '';
+        position: absolute;
+        left: 4px;
+        width: 6px;
+        height: 6px;
+        background: #505055;
+        border-radius: 50%;
+    }
+
+    .eq-btn.toggle.active::before {
+        background: #4dff6f;
+        box-shadow: 0 0 4px #4dff6f;
+    }
+
+    /* EQ Sliders */
+    .eq-sliders-container {
+        flex: 1;
+        display: flex;
+        gap: 4px;
+    }
+
+    .eq-preamp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding-right: 8px;
+        border-right: 1px solid #a0a0a5;
+    }
+
+    .eq-preamp-label {
+        font-size: 7px;
+        color: #505055;
+        font-weight: bold;
+    }
+
+    .eq-scale {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 80px;
+        font-size: 7px;
+        color: #606065;
+        padding: 2px 0;
+    }
+
+    .eq-bands {
+        display: flex;
+        gap: 3px;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .eq-band {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .eq-slider-track {
+        width: 8px;
+        height: 80px;
+        background: linear-gradient(90deg, #707075 0%, #909095 50%, #707075 100%);
+        border: 1px solid;
+        border-color: #404045 #c0c0c5 #c0c0c5 #404045;
+        border-radius: 2px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .eq-slider-thumb {
+        width: 16px;
+        height: 8px;
+        background: linear-gradient(180deg, #e8e8ed 0%, #c0c0c5 50%, #a8a8ad 100%);
+        border: 1px solid;
+        border-color: #ffffff #505055 #505055 #ffffff;
+        border-radius: 2px;
+        position: absolute;
+        left: -5px;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .eq-slider-thumb::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 2px;
+        right: 2px;
+        height: 1px;
+        background: linear-gradient(90deg, #808085, #606065, #808085);
+        transform: translateY(-50%);
+    }
+
+    .eq-band-label {
+        font-size: 6px;
+        color: #505055;
+        font-weight: bold;
+    }
+
+    /* EQ Tabs */
+    .eq-tabs {
+        display: flex;
+        padding: 4px 8px 6px;
+        gap: 4px;
+    }
+
+    .eq-tab {
+        flex: 1;
+        height: 18px;
+        background: linear-gradient(180deg, #e0e0e5 0%, #b8b8bd 100%);
+        border: 1px solid;
+        border-color: #ffffff #606065 #606065 #ffffff;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 8px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #303035;
+    }
+
+    .eq-tab:hover {
+        background: linear-gradient(180deg, #f0f0f5 0%, #c8c8cd 100%);
+    }
+
+    .eq-tab.active {
+        border-color: #606065 #ffffff #ffffff #606065;
+        background: linear-gradient(180deg, #a8a8ad 0%, #c0c0c5 100%);
+    }
+
+    .eq-tab-arrow {
+        margin-left: auto;
+        padding: 0 6px;
+        font-size: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="winamp-container" id="winampContainer">
+    <!-- MAIN PLAYER -->
+    <div class="main-player" id="mainPlayer">
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <span class="menu-item">File</span>
+            <span class="menu-item">Play</span>
+            <span class="menu-item">Options</span>
+            <span class="menu-item">View</span>
+            <span class="menu-item">Help</span>
+        </div>
+
+        <!-- Title Bar -->
+        <div class="titlebar" id="titlebar">
+            <div class="titlebar-left">
+                <div class="titlebar-icon">⚡</div>
+                <span class="titlebar-text">WINAMP</span>
+            </div>
+            <div class="titlebar-buttons">
+                <div class="titlebar-btn">_</div>
+                <div class="titlebar-btn">□</div>
+                <div class="titlebar-btn close">×</div>
+            </div>
+        </div>
+
+        <!-- LCD Display -->
+        <div class="lcd-display">
+            <div class="lcd-top-row">
+                <div class="lcd-time">
+                    <span class="lcd-play-indicator" id="playIndicator">▶</span>
+                    <span class="lcd-time-display" id="timeDisplay">0:03</span>
+                </div>
+                <div class="lcd-info">
+                    <div class="lcd-info-row">
+                        <span class="lcd-label">KBPS:</span>
+                        <span class="lcd-value" id="kbpsValue">56</span>
+                        <span class="lcd-label">KHZ:</span>
+                        <span class="lcd-value" id="khzValue">22</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <span class="lcd-stereo">STEREO</span>
+                        <div class="lcd-shuffle-repeat">
+                            <span>⇄</span>
+                            <span>🔁</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lcd-visualizer" id="visualizer">
+                <!-- Generated by JS -->
+            </div>
+            <div style="overflow: hidden; margin-top: 4px;">
+                <div class="lcd-track-name" id="trackName">DJ MIKE LLAMA - LLAMA WHIPPIN'</div>
+            </div>
+        </div>
+
+        <!-- Seek Bar with side buttons -->
+        <div class="seek-section">
+            <div class="seek-track" id="seekTrack">
+                <div class="seek-thumb" id="seekThumb"></div>
+            </div>
+            <div class="right-buttons">
+                <button class="side-btn" title="Eject">⏏</button>
+                <button class="side-btn" id="plBtn" title="Playlist">PL</button>
+                <button class="side-btn" id="mlBtn" title="Media Library">ML</button>
+            </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="controls-section">
+            <div class="playback-controls">
+                <button class="ctrl-btn" id="prevBtn" title="Previous">
+                    <svg viewBox="0 0 16 16"><path d="M2 2h2v12H2zM6 8l8-6v12z"/></svg>
+                </button>
+                <button class="ctrl-btn play" id="playBtn" title="Play">
+                    <svg viewBox="0 0 16 16"><polygon points="4,2 14,8 4,14"/></svg>
+                </button>
+                <button class="ctrl-btn" id="pauseBtn" title="Pause">
+                    <svg viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12"/><rect x="9" y="2" width="4" height="12"/></svg>
+                </button>
+                <button class="ctrl-btn" id="stopBtn" title="Stop">
+                    <svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10"/></svg>
+                </button>
+                <button class="ctrl-btn" id="nextBtn" title="Next">
+                    <svg viewBox="0 0 16 16"><path d="M12 2h2v12h-2zM2 2l8 6-8 6z"/></svg>
+                </button>
+            </div>
+
+            <div class="volume-section">
+                <span class="speaker-icon">🔊</span>
+                <div class="mini-slider" id="volumeSlider">
+                    <div class="mini-slider-thumb" id="volumeThumb" style="left: 80%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Config Section -->
+        <div class="config-section">
+            <span class="config-label">CONFIG</span>
+            <div class="config-icon">⚡</div>
+        </div>
+    </div>
+
+    <!-- EQUALIZER -->
+    <div class="equalizer" id="equalizer">
+        <div class="eq-controls">
+            <div class="eq-buttons">
+                <button class="eq-btn toggle active" id="eqOnBtn">ON</button>
+                <button class="eq-btn toggle" id="eqAutoBtn">AUTO</button>
+                <button class="eq-btn" id="presetsBtn">PRESETS</button>
+            </div>
+
+            <div class="eq-scale">
+                <span>+12 db</span>
+                <span>+0 db</span>
+                <span>-12 db</span>
+            </div>
+
+            <div class="eq-sliders-container">
+                <div class="eq-preamp">
+                    <div class="eq-slider-track" data-band="preamp">
+                        <div class="eq-slider-thumb" style="top: 35%;"></div>
+                    </div>
+                    <span class="eq-preamp-label">PREAMP</span>
+                </div>
+
+                <div class="eq-bands" id="eqBands">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <div class="eq-tabs">
+            <button class="eq-tab active">EQUALIZER</button>
+            <button class="eq-tab">OPTIONS</button>
+            <button class="eq-tab">COLOR THEMES</button>
+            <button class="eq-tab eq-tab-arrow">▲</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== STATE ====================
+    const state = {
+        isPlaying: true,
+        currentTime: 3,
+        totalTime: 225,
+        volume: 0.8,
+        seekPosition: 0.05,
+        eqEnabled: true,
+        eqAuto: false
+    };
+
+    // ==================== ELEMENTS ====================
+    const elements = {
+        timeDisplay: document.getElementById('timeDisplay'),
+        playIndicator: document.getElementById('playIndicator'),
+        trackName: document.getElementById('trackName'),
+        seekTrack: document.getElementById('seekTrack'),
+        seekThumb: document.getElementById('seekThumb'),
+        volumeSlider: document.getElementById('volumeSlider'),
+        volumeThumb: document.getElementById('volumeThumb'),
+        visualizer: document.getElementById('visualizer'),
+        eqBands: document.getElementById('eqBands'),
+        playBtn: document.getElementById('playBtn'),
+        pauseBtn: document.getElementById('pauseBtn'),
+        stopBtn: document.getElementById('stopBtn'),
+        eqOnBtn: document.getElementById('eqOnBtn'),
+        eqAutoBtn: document.getElementById('eqAutoBtn'),
+        winampContainer: document.getElementById('winampContainer')
+    };
+
+    // ==================== INITIALIZATION ====================
+    function initVisualizer() {
+        const bars = 12;
+        let html = '';
+        for (let i = 0; i < bars; i++) {
+            const maxHeight = 5 + Math.random() * 20;
+            const delay = Math.random() * 0.5;
+            html += `<div class="viz-bar" style="--max-height: ${maxHeight}px; animation-delay: ${delay}s;"></div>`;
+        }
+        elements.visualizer.innerHTML = html;
+    }
+
+    function initEqualizer() {
+        const bands = ['70', '180', '320', '600', '1K', '3K', '6K', '12K', '14K', '16K'];
+        const html = bands.map((freq, index) => {
+            const position = 30 + Math.random() * 40; // Random initial positions
+            return `
+                <div class="eq-band">
+                    <div class="eq-slider-track" data-band="${index}">
+                        <div class="eq-slider-thumb" style="top: ${position}%;"></div>
+                    </div>
+                    <span class="eq-band-label">${freq}</span>
+                </div>
+            `;
+        }).join('');
+        elements.eqBands.innerHTML = html;
+
+        // Add slider functionality
+        document.querySelectorAll('.eq-slider-track').forEach(track => {
+            const thumb = track.querySelector('.eq-slider-thumb');
+            makeVerticalSlider(track, thumb);
+        });
+    }
+
+    // ==================== SLIDER FUNCTIONALITY ====================
+    function makeHorizontalSlider(track, thumb, callback) {
+        const updatePosition = (clientX) => {
+            const rect = track.getBoundingClientRect();
+            const percentage = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+            thumb.style.left = percentage + '%';
+            if (callback) callback(percentage / 100);
+        };
+
+        thumb.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const onMouseMove = (e2) => updatePosition(e2.clientX);
+            const onMouseUp = () => {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            };
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        track.addEventListener('click', (e) => updatePosition(e.clientX));
+    }
+
+    function makeVerticalSlider(track, thumb) {
+        const updatePosition = (clientY) => {
+            const rect = track.getBoundingClientRect();
+            const percentage = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+            thumb.style.top = percentage + '%';
+        };
+
+        thumb.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const onMouseMove = (e2) => updatePosition(e2.clientY);
+            const onMouseUp = () => {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            };
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        track.addEventListener('click', (e) => updatePosition(e.clientY));
+    }
+
+    // ==================== DRAGGABLE ====================
+    function makeDraggable(container, handle) {
+        let offsetX = 0, offsetY = 0;
+
+        handle.addEventListener('mousedown', (e) => {
+            if (e.target.classList.contains('titlebar-btn')) return;
+            
+            const rect = container.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+
+            const onMouseMove = (e2) => {
+                container.style.position = 'absolute';
+                container.style.left = (e2.clientX - offsetX) + 'px';
+                container.style.top = (e2.clientY - offsetY) + 'px';
+            };
+
+            const onMouseUp = () => {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            };
+
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+    }
+
+    // ==================== PLAYBACK ====================
+    let playInterval = null;
+
+    function updateTimeDisplay() {
+        const mins = Math.floor(state.currentTime / 60);
+        const secs = Math.floor(state.currentTime % 60);
+        elements.timeDisplay.textContent = `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateSeekPosition() {
+        const percentage = (state.currentTime / state.totalTime) * 100;
+        elements.seekThumb.style.left = percentage + '%';
+    }
+
+    function startPlayback() {
+        if (playInterval) clearInterval(playInterval);
+        playInterval = setInterval(() => {
+            state.currentTime += 0.1;
+            if (state.currentTime >= state.totalTime) {
+                state.currentTime = 0;
+            }
+            updateTimeDisplay();
+            updateSeekPosition();
+        }, 100);
+        elements.playIndicator.textContent = '▶';
+        state.isPlaying = true;
+    }
+
+    function pausePlayback() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        elements.playIndicator.textContent = '❚❚';
+        state.isPlaying = false;
+    }
+
+    function stopPlayback() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        state.currentTime = 0;
+        updateTimeDisplay();
+        updateSeekPosition();
+        elements.playIndicator.textContent = '■';
+        state.isPlaying = false;
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    elements.playBtn.addEventListener('click', startPlayback);
+    elements.pauseBtn.addEventListener('click', pausePlayback);
+    elements.stopBtn.addEventListener('click', stopPlayback);
+
+    elements.eqOnBtn.addEventListener('click', () => {
+        state.eqEnabled = !state.eqEnabled;
+        elements.eqOnBtn.classList.toggle('active', state.eqEnabled);
+    });
+
+    elements.eqAutoBtn.addEventListener('click', () => {
+        state.eqAuto = !state.eqAuto;
+        elements.eqAutoBtn.classList.toggle('active', state.eqAuto);
+    });
+
+    // Initialize sliders
+    makeHorizontalSlider(elements.seekTrack, elements.seekThumb, (value) => {
+        state.currentTime = value * state.totalTime;
+        updateTimeDisplay();
+    });
+
+    makeHorizontalSlider(elements.volumeSlider, elements.volumeThumb, (value) => {
+        state.volume = value;
+    });
+
+    // Make draggable
+    makeDraggable(elements.winampContainer, document.getElementById('titlebar'));
+
+    // ==================== INIT ====================
+    initVisualizer();
+    initEqualizer();
+    updateTimeDisplay();
+    startPlayback();
+</script>
+
+</body>
+</html>

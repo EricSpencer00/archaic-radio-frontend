@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Winamp Demo</title>
+<style>
+    body {
+        background: #e5e4ea;
+        font-family: Arial, sans-serif;
+        user-select: none;
+    }
+
+    .winamp-window {
+        position: absolute;
+        top: 80px;
+        left: 80px;
+        width: 360px;
+        background: #d7d7dd;
+        border: 2px solid #82828a;
+        border-radius: 4px;
+        box-shadow: 0 0 0 2px #f4f4f6 inset;
+        cursor: default;
+    }
+
+    .titlebar {
+        padding: 6px;
+        background: #4b6ea9;
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: move;
+    }
+
+    .screen {
+        margin: 10px;
+        background: #1b2d4a;
+        height: 50px;
+        border: 2px solid #3c5d92;
+        color: #7bb6ff;
+        padding: 6px;
+        font-family: monospace;
+        font-size: 14px;
+    }
+
+    .controls {
+        text-align: center;
+        margin: 10px 0;
+    }
+
+    .btn {
+        width: 28px;
+        height: 28px;
+        background: #eee;
+        border: 2px solid #999;
+        border-radius: 4px;
+        margin: 0 4px;
+        display: inline-block;
+    }
+
+    .slider-track {
+        width: 260px;
+        height: 6px;
+        background: #999;
+        margin: 10px auto;
+        border-radius: 4px;
+        position: relative;
+    }
+
+    .slider-thumb {
+        width: 14px;
+        height: 14px;
+        background: #ddd;
+        border: 2px solid #666;
+        border-radius: 50%;
+        position: absolute;
+        top: -5px;
+        left: 60px;
+        cursor: pointer;
+    }
+
+    /* Equalizer */
+    .equalizer-window {
+        position: absolute;
+        top: 330px;
+        left: 80px;
+        width: 420px;
+        background: #d7d7dd;
+        border: 2px solid #82828a;
+        border-radius: 4px;
+        box-shadow: 0 0 0 2px #f4f4f6 inset;
+    }
+
+    .eq-sliders {
+        display: flex;
+        justify-content: space-around;
+        padding: 15px;
+    }
+
+    .eq-col {
+        text-align: center;
+    }
+
+    .eq-track {
+        width: 6px;
+        height: 120px;
+        background: #aaa;
+        margin: 0 auto;
+        border-radius: 4px;
+        position: relative;
+    }
+
+    .eq-thumb {
+        width: 16px;
+        height: 10px;
+        background: #ddd;
+        border: 2px solid #666;
+        border-radius: 4px;
+        position: absolute;
+        left: -5px;
+        top: 50px;
+        cursor: pointer;
+    }
+
+</style>
+</head>
+<body>
+
+<!-- MAIN PLAYER -->
+<div class="winamp-window" id="player">
+    <div class="titlebar">WINAMP</div>
+
+    <div class="screen">
+        0:03   KBPS: 56   KHZ: 22  
+        <br>DJ MIKE LLAMA – LLAMA WHIPPIN
+    </div>
+
+    <div class="controls">
+        <div class="btn"></div>
+        <div class="btn"></div>
+        <div class="btn"></div>
+        <div class="btn"></div>
+        <div class="btn"></div>
+    </div>
+
+    <div class="slider-track">
+        <div class="slider-thumb"></div>
+    </div>
+</div>
+
+<!-- EQUALIZER -->
+<div class="equalizer-window" id="equalizer">
+    <div class="titlebar">EQUALIZER</div>
+
+    <div class="eq-sliders">
+        <!-- 10 sliders -->
+        <script>
+            document.write(
+                Array.from({ length: 10 }).map(() => `
+                    <div class="eq-col">
+                        <div class="eq-track">
+                            <div class="eq-thumb"></div>
+                        </div>
+                    </div>
+                `).join("")
+            );
+        </script>
+    </div>
+</div>
+
+<script>
+/* ---- Simple Drag-to-Move Windows ---- */
+function makeDraggable(el) {
+    const title = el.querySelector(".titlebar");
+    let offsetX = 0, offsetY = 0, mouseX = 0, mouseY = 0;
+
+    title.onmousedown = e => {
+        e.preventDefault();
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        document.onmousemove = e2 => {
+            e2.preventDefault();
+            offsetX = e2.clientX - mouseX;
+            offsetY = e2.clientY - mouseY;
+            mouseX = e2.clientX;
+            mouseY = e2.clientY;
+            el.style.top = (el.offsetTop + offsetY) + "px";
+            el.style.left = (el.offsetLeft + offsetX) + "px";
+        };
+
+        document.onmouseup = () => {
+            document.onmousemove = null;
+        };
+    };
+}
+
+makeDraggable(document.getElementById("player"));
+makeDraggable(document.getElementById("equalizer"));
+</script>
+
+</body>
+</html>
