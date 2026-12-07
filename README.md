@@ -1,5 +1,19 @@
 ## Vibe Coded Radios
 
+A prompt only shows what a model can do if you can compare the results. This repo runs one radio-player prompt through four models and keeps each single-file front end, so the outputs can be opened and compared side by side.
+
+- **Four outputs, one prompt.** Claude Haiku 4.5, Claude Opus 4.5, a second Opus 4.5 run with a reprompt, and ChatGPT Web.
+- **Single-file.** Each front end is one HTML file in `src/`, with no build step.
+- **Working controls.** Buttons and sliders respond, though no real audio plays.
+- **Screenshots.** `out/` holds a screenshot of each output.
+
+## Run it
+
+```sh
+python3 -m http.server 8000 --directory src
+# open http://localhost:8000/Opus-4dot5.html
+```
+
 All prompts had this attached screenshot:
 ![target.PNG](target.PNG)
 
